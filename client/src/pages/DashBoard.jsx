@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
@@ -40,39 +39,59 @@ function Dashboard() {
 
     return (
         <div className="dashboard">
-            <h1>Welcome, {user.name}!</h1>
-            <p>Here's your student dashboard.</p>
+
+            <div className="dashboard-welcome">
+                <h1>Welcome back, {user.name}!</h1>
+                <p>Discover events, explore opportunities and manage your registrations.</p>
+            </div>
 
             <div className="dashboard-stats">
                 <div className="stat-card">
                     <h2>{events.length}</h2>
                     <p>Registered Events</p>
                 </div>
+
+                <div className="stat-card">
+                    <h2>Explore</h2>
+                    <p>Discover new college events</p>
+                </div>
             </div>
 
-            <h2>Your Upcoming Events</h2>
+            <div className="dashboard-section">
+                <h2>Your Registered Events</h2>
 
-            {loading ? (
-                <p>Loading your events...</p>
-            ) : events.length === 0 ? (
-                <p>You haven't registered for any events yet.</p>
-            ) : (
-                <div className="events-container">
-                    {events.map(event => (
-                        <div className="event-card" key={event._id}>
-                            <h3>{event.name}</h3>
-                            <p>{event.category}</p>
-                            <p>Venue: {event.venue}</p>
-                            <p>Date: {String(event.date).slice(0, 10)}</p>
-                        </div>
-                    ))}
-                </div>
-            )}
+                {loading ? (
+                    <p>Loading your events...</p>
+                ) : events.length === 0 ? (
+                    <div>
+                        <p>You haven't registered for any events yet.</p>
+                        <Link to="/events">Explore Events</Link>
+                    </div>
+                ) : (
+                    <div className="events-container">
+                        {events.map(registration => {
+                            const event = registration.eventId
+
+                            if (!event) return null
+
+                            return (
+                                <div className="event-card" key={registration._id}>
+                                    <h3>{event.name}</h3>
+                                    <p>Category: {event.category}</p>
+                                    <p>Venue: {event.venue}</p>
+                                    <p>Date: {String(event.date).slice(0, 10)}</p>
+                                </div>
+                            )
+                        })}
+                    </div>
+                )}
+            </div>
 
             <div className="dashboard-links">
                 <Link to="/events">Browse Events</Link>
-                <Link to="/my-events">My Events</Link>
+                <Link to="/my-events">My Registered Events</Link>
             </div>
+
         </div>
     )
 }

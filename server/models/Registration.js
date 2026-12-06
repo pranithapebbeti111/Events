@@ -11,6 +11,11 @@ const registrationSchema = new mongoose.Schema({
         ref: "Event",
         required: true
     },
+    formResponses: {
+        type: mongoose.Schema.Types.Mixed,
+        required: true
+    },
+
     registeredAt: {
         type: Date,
         default: Date.now

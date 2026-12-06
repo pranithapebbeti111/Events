@@ -1,45 +1,90 @@
-import { useState } from "react"
-import { useParams } from "react-router-dom"
-import events from "../data/events"
+import { useState, useEffect } from "react"
+import { useParams, useNavigate } from "react-router-dom"
 
 function EventdetailsPage() {
-  const { id } = useParams()
+    const { id } = useParams()
+    const navigate = useNavigate()
 
-  const event = events.find((event) => event.id === Number(id))
+    const [event, setEvent] = useState(null)
+    const [loading, setLoading] = useState(true)
 
-  const [registered, setRegistered] = useState(false)
+    useEffect(() => {
+        const fetchEvent = async () => {
+            try {
+                const response = await fetch("http://localhost:5000/api/events")
+                const data = await response.json()
 
-  if (!event) {
-    return <h1>Event not found</h1>
-  }
+                if (response.ok) {
+                    const selectedEvent = data.find(
+                        event => event._id === id
+                    )
+                    setEvent(selectedEvent || null)
+                }
+            } catch (error) {
+                console.log("Error fetching event:", error)
+            } finally {
+                setLoading(false)
+            }
+        }
 
-  const handleRegister = () => {
-    setRegistered(true)
-  }
+        fetchEvent()
+    }, [id])
 
-  return (
-    <div className="event-details">
-      <h1>{event.title}</h1>
+    if (loading) {
+        return <h2>Loading event details...</h2>
+    }
 
-      <p>{event.category}</p>
+    if (!event) {
+        return <h1>Event not found</h1>
+    }
 
-      <p>📅 {event.date}</p>
+    return (
+    <div className="event-details-page">
+        <div className="event-details-card">
 
-      <p>📍 {event.venue}</p>
+            <span className="event-details-tag">{event.category}</span>
 
-      <h2>Description</h2>
+            <h1>{event.name}</h1>
 
-      <p>{event.description}</p>
+            <div className="event-info-grid">
+                <div className="event-info-item">
+                    <span>📅 Date</span>
+                    <p>{String(event.date).slice(0, 10)}</p>
+                </div>
 
-      {registered ? (
-        <p>✅ You are registered for this event!</p>
-      ) : (
-        <button onClick={handleRegister}>
-          Register for Event
-        </button>
-      )}
+                <div className="event-info-item">
+                    <span>📍 Venue</span>
+                    <p>{event.venue}</p>
+                </div>
+
+                <div className="event-info-item">
+                    <span>👥 Participation</span>
+                    <p>{event.participationType}</p>
+                </div>
+
+                {event.participationType === "Team" && (
+                    <div className="event-info-item">
+                        <span>Team Size</span>
+                        <p>{event.teamSize} Members</p>
+                    </div>
+                )}
+            </div>
+
+            <div className="event-description">
+                <h2>About This Event</h2>
+                <p>{event.description}</p>
+            </div>
+
+            <button
+                className="event-register-button"
+                onClick={() => navigate(`/register/${event._id}`)}
+            >
+                Register for Event →
+            </button>
+
+        </div>
     </div>
-  )
+)
 }
 
 export default EventdetailsPage

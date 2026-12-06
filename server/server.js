@@ -1,3 +1,4 @@
+const jwt = require("jsonwebtoken")
 const express = require("express")
 const cors = require("cors")
 const connectDB = require("./config/db")
@@ -5,7 +6,8 @@ const Event = require("./models/Event")
 const Student = require("./models/Student")
 const Registration = require("./models/Registration")
 const app = express()
-
+const { verifyToken, verifyAdmin } = require("./middleware/authMiddleware")
+require("dotenv").config()
 // Middleware
 app.use(cors())
 app.use(express.json())
@@ -29,8 +31,8 @@ app.get("/api/test", (req, res) => {
 // Get all events
 app.get("/api/events", async (req, res) => {
     try {
-        const events = await Event.find()
-
+        const events = await Event.find().lean()
+        console.log("Events sent to frontend:", events)
         res.status(200).json(events)
     } catch (error) {
         res.status(500).json({
@@ -41,7 +43,7 @@ app.get("/api/events", async (req, res) => {
 })
 
 // Add a new event
-app.post("/api/events", async (req, res) => {
+app.post("/api/events", verifyToken, verifyAdmin, async (req, res) => {
     try {
         const newEvent = new Event(req.body)
 
@@ -72,8 +74,18 @@ app.post("/api/login", async (req, res) => {
             })
         }
 
+        const token = jwt.sign(
+    {
+        id: student._id,
+        role: student.role || "student"
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+        )
+
         res.status(200).json({
             message: "Login successful!",
+            token: token,
             student: {
                 id: student._id,
                 name: student.name,
@@ -93,9 +105,9 @@ app.post("/api/login", async (req, res) => {
 // Register student for an event
 app.post("/api/registrations", async (req, res) => {
     try {
-        const { studentId, eventId } = req.body
+        const { studentId, eventId, formResponses } = req.body
 
-        // Check if the student already registered
+        // Check whether the student already registered
         const existingRegistration = await Registration.findOne({
             studentId,
             eventId
@@ -103,19 +115,31 @@ app.post("/api/registrations", async (req, res) => {
 
         if (existingRegistration) {
             return res.status(400).json({
-                message: "You have already registered for this event"
+                message: "Already registered for this event!"
             })
         }
 
-        const registration = new Registration({
+        // Check whether the event exists
+        const event = await Event.findById(eventId)
+
+        if (!event) {
+            return res.status(404).json({
+                message: "Event not found"
+            })
+        }
+
+        // Save registration details
+        const newRegistration = new Registration({
             studentId,
-            eventId
+            eventId,
+            formResponses
         })
-
-        await registration.save()
-
+        console.log("Received registration:", req.body)
+        await newRegistration.save()
+        console.log("Saved Registration:", newRegistration)
         res.status(201).json({
-            message: "Event registration successful!"
+            message: "Registration successful!",
+            registration: newRegistration
         })
 
     } catch (error) {
@@ -131,11 +155,18 @@ app.get("/api/my-events/:studentId", async (req, res) => {
     try {
         const registrations = await Registration.find({
             studentId: req.params.studentId
-        }).populate("eventId")
+        })
+        .populate({
+            path: "eventId",
+            select: "name category description venue date participationType teamSize registrationFields"
+        })
+        .lean()
 
-        const registeredEvents = registrations
-            .filter(registration => registration.eventId)
-            .map(registration => registration.eventId)
+        const registeredEvents = registrations.filter(
+            registration => registration.eventId
+        )
+
+        console.log("My Events Response:", JSON.stringify(registeredEvents, null, 2))
 
         res.status(200).json(registeredEvents)
 
@@ -147,6 +178,30 @@ app.get("/api/my-events/:studentId", async (req, res) => {
     }
 })
 
+// GET ALL REGISTRATIONS (ADMIN ONLY)
+app.get("/api/admin/registrations", verifyToken, verifyAdmin, async (req, res) => {
+    try {
+        const registrations = await Registration.find()
+            .populate({
+                path: "studentId",
+                select: "name email"
+            })
+            .populate({
+                path: "eventId",
+                select: "name category date venue"
+            })
+            .sort({ registeredAt: -1 })
+            .lean()
+
+        res.status(200).json(registrations)
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Error fetching registrations",
+            error: error.message
+        })
+    }
+})
 // Student Registration
 app.post("/api/register", async (req, res) => {
     try {

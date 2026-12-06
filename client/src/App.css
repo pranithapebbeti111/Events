@@ -182,3 +182,395 @@
     border-right-color: var(--border);
   }
 }
+
+/* event registration styles */
+/* EVENT REGISTRATION PAGE */
+
+.registration-page {
+    min-height: 85vh;
+    padding: 45px 20px;
+    background: #f5f7fb;
+}
+
+.registration-card {
+    max-width: 700px;
+    margin: auto;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+}
+
+.registration-header {
+    margin-bottom: 25px;
+}
+
+.registration-tag {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.registration-header h1 {
+    color: #1e3a8a;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.registration-header p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.participation-info {
+    display: flex;
+    gap: 20px;
+    background: #eff6ff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.participation-info strong {
+    color: #1e3a8a;
+    font-size: 14px;
+}
+
+.participation-info p {
+    color: #475569;
+    margin-top: 7px;
+}
+
+.registration-form h2 {
+    color: #1e3a8a;
+    font-size: 20px;
+    margin-bottom: 22px;
+}
+
+.registration-field {
+    margin-bottom: 20px;
+}
+
+.registration-field label {
+    display: block;
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.registration-field input,
+.registration-field select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    background: white;
+}
+
+.registration-field input:focus,
+.registration-field select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.required {
+    color: #dc2626;
+    margin-left: 4px;
+}
+
+.registration-submit {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.registration-submit:hover {
+    background: #1e40af;
+}
+
+@media (max-width: 600px) {
+    .registration-card {
+        padding: 22px;
+    }
+
+    .registration-header h1 {
+        font-size: 23px;
+    }
+}
+/* EVENT DETAILS PAGE */
+
+.event-details-page {
+    min-height: 85vh;
+    padding: 50px 20px;
+    background: #f5f7fb;
+}
+
+.event-details-card {
+    max-width: 850px;
+    margin: auto;
+    padding: 40px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+}
+
+.event-details-tag {
+    display: inline-block;
+    padding: 7px 14px;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.event-details-card > h1 {
+    color: #1e3a8a;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.event-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.event-info-item {
+    background: #eff6ff;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.event-info-item span {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.event-info-item p {
+    color: #334155;
+    margin-top: 9px;
+    font-size: 16px;
+}
+
+.event-description {
+    margin-bottom: 30px;
+}
+
+.event-description h2 {
+    color: #1e3a8a;
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.event-description p {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+.event-register-button {
+    padding: 14px 25px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.event-register-button:hover {
+    background: #1e40af;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .event-details-card {
+        padding: 25px 20px;
+    }
+
+    .event-details-card > h1 {
+        font-size: 25px;
+    }
+
+    .event-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ADMIN STUDENT REGISTRATIONS */
+
+.admin-registrations {
+    margin-top: 35px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+}
+
+.admin-registrations-heading {
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 18px;
+}
+
+.admin-registrations-heading h2 {
+    color: #1e3a8a;
+    font-size: 23px;
+}
+
+/* EVENT FILTER */
+
+.registration-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-width: 350px;
+    margin-bottom: 22px;
+}
+
+.registration-filter label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.registration-filter select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    color: #334155;
+    outline: none;
+}
+
+.registration-filter select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* REGISTRATION COUNT */
+
+.registration-count {
+    display: inline-block;
+    background: #eff6ff;
+    padding: 13px 20px;
+    border-radius: 9px;
+    margin-bottom: 22px;
+}
+
+.registration-count h3 {
+    color: #1e40af;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* TABLE */
+
+.registration-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.registration-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.registration-table thead {
+    background: #eff6ff;
+}
+
+.registration-table th {
+    padding: 16px;
+    text-align: left;
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.registration-table td {
+    padding: 16px;
+    color: #475569;
+    font-size: 14px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.registration-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* SHOW MORE / SHOW LESS */
+
+.show-more-button,
+.show-less-button {
+    padding: 11px 23px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 22px;
+    margin-right: 12px;
+    transition: 0.2s;
+}
+
+.show-more-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+}
+
+.show-more-button:hover {
+    background: #1e40af;
+}
+
+.show-less-button {
+    background: white;
+    color: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.show-less-button:hover {
+    background: #eff6ff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .admin-registrations {
+        padding: 20px 15px;
+    }
+
+    .admin-registrations-heading h2 {
+        font-size: 20px;
+    }
+
+    .registration-filter {
+        max-width: 100%;
+    }
+}

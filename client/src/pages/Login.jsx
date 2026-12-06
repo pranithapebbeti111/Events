@@ -29,7 +29,7 @@ function Login() {
             const data = await response.json()
 
             if (response.ok) {
-                login(data.student)
+                login(data.student, data.token)
 
                 if (data.student.role === "admin") {
                     navigate("/admin")

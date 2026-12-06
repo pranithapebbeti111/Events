@@ -12,6 +12,7 @@ import { AuthProvider } from "./context/AuthContext"
 import BackendTest from "./pages/BackendTest"
 import Dashboard from "./pages/DashBoard"
 import AdminDashboard from "./pages/AdminDashboard"
+import EventRegistration from "./pages/EventRegistration"
 function App() {
   
   return (
@@ -30,6 +31,8 @@ function App() {
       <Route path="/backend-test" element={<BackendTest />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/register/:id" element={<EventRegistration />} />
+      
     </Routes>
   </div>
   </BrowserRouter>  

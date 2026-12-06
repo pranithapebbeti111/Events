@@ -1,9 +1,13 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useAuth } from "../context/AuthContext"
 import { useNavigate } from "react-router-dom"
 
+
+
+
+
 function AdminDashboard() {
-    const { user, logout } = useAuth()
+    const { user, token, logout } = useAuth()
     const navigate = useNavigate()
 
     const [event, setEvent] = useState({
@@ -17,7 +21,58 @@ function AdminDashboard() {
 
     const [message, setMessage] = useState("")
     const [loading, setLoading] = useState(false)
+    const [registrations, setRegistrations] = useState([])
+    const [registrationLoading, setRegistrationLoading] = useState(true)
+    const [registrationError, setRegistrationError] = useState("")
+    const [selectedEventId, setSelectedEventId] = useState("all")
+    const [visibleCount, setVisibleCount] = useState(1)
 
+    useEffect(() => {
+        const fetchRegistrations = async () => {
+            try {
+                const response = await fetch(
+                    "http://localhost:5000/api/admin/registrations",
+                    {
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    }
+                )
+
+                const data = await response.json()
+
+                if (response.ok) {
+                    setRegistrations(data)
+                } else {
+                    setRegistrationError(data.message || "Failed to fetch registrations")
+                }
+            } catch (error) {
+                setRegistrationError("Unable to connect to server")
+            } finally {
+                setRegistrationLoading(false)
+            }
+        }
+
+        if (token) {
+            fetchRegistrations()
+        }
+    }, [token])
+    const filteredRegistrations = selectedEventId === "all"
+    ? registrations
+    : registrations.filter(
+        registration => registration.eventId?._id === selectedEventId
+    )
+
+const uniqueEvents = [
+    ...new Map(
+        registrations
+            .filter(registration => registration.eventId)
+            .map(registration => [
+                registration.eventId._id,
+                registration.eventId
+            ])
+    ).values()
+]
     const handleChange = (e) => {
         setEvent({
             ...event,
@@ -39,7 +94,8 @@ function AdminDashboard() {
             const response = await fetch("http://localhost:5000/api/events", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     ...event,
@@ -215,6 +271,105 @@ function AdminDashboard() {
                         </div>
 
                     </form>
+                </div>
+                {/* ALL REGISTRATIONS */}
+                <div className="admin-registrations">
+
+                     <div className="admin-registrations-heading">
+        <h2>Student Registrations</h2>
+    </div>
+
+    <div className="registration-filter">
+        <label>Select Event</label>
+
+        <select
+            value={selectedEventId}
+            onChange={(e) => {
+                setSelectedEventId(e.target.value)
+                setVisibleCount(1)
+            }}
+        >
+            <option value="all">All Events</option>
+
+            {uniqueEvents.map(event => (
+                <option key={event._id} value={event._id}>
+                    {event.name}
+                </option>
+            ))}
+        </select>
+    </div>
+
+    <div className="registration-count">
+        <h3>Total Registrations: {filteredRegistrations.length}</h3>
+    </div>
+
+
+                    {registrationLoading ? (
+    <p>Loading registrations...</p>
+) : registrationError ? (
+    <p>{registrationError}</p>
+) : filteredRegistrations.length === 0 ? (
+    <p>No registrations found for this event.</p>
+) : (
+    <>
+        <div className="registration-table-container">
+            <table className="registration-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Event</th>
+                        <th>Registered On</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {filteredRegistrations
+                        .slice(0, visibleCount)
+                        .map(registration => (
+                            <tr key={registration._id}>
+                                <td>
+                                    {registration.studentId?.name || "Unavailable"}
+                                </td>
+
+                                <td>
+                                    {registration.studentId?.email || "Unavailable"}
+                                </td>
+
+                                <td>
+                                    {registration.eventId?.name || "Event Unavailable"}
+                                </td>
+
+                                <td>
+                                    {registration.registeredAt
+                                        ? new Date(registration.registeredAt).toLocaleDateString()
+                                        : "-"}
+                                </td>
+                            </tr>
+                        ))}
+                </tbody>
+            </table>
+        </div>
+
+        {visibleCount < filteredRegistrations.length && (
+            <button
+                className="show-more-button"
+                onClick={() => setVisibleCount(prev => Math.min(prev + 5, filteredRegistrations.length))}
+            >
+                Show More
+            </button>
+        )}
+
+        {visibleCount > 1 && (
+            <button
+                className="show-less-button"
+                onClick={() => setVisibleCount(prev => Math.max(prev - 5, 1))}
+            >
+                Show Less
+            </button>
+        )}
+    </>
+)}
                 </div>
             </div>
         </div>

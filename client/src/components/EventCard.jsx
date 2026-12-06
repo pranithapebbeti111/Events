@@ -10,7 +10,9 @@ function EventCard({ event }) {
 
     const user = JSON.parse(localStorage.getItem("user"))
     const eventId = event._id || event.id
-
+    const handleViewDetails = () => {
+    navigate(`/events/${eventId}`)
+    }
     // Check whether the student has already registered
     useEffect(() => {
         if (!user) {
@@ -41,48 +43,6 @@ function EventCard({ event }) {
         checkRegistration()
     }, [eventId, user?.id])
 
-    const handleRegister = async () => {
-        if (!user) {
-            alert("Please login first!")
-            navigate("/login")
-            return
-        }
-
-        setLoading(true)
-
-        try {
-            const response = await fetch(
-                "http://localhost:5000/api/registrations",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        studentId: user.id,
-                        eventId: eventId
-                    })
-                }
-            )
-
-            const data = await response.json()
-
-            if (response.ok) {
-                setIsRegistered(true)
-                alert("Successfully registered for " + event.title)
-            } else {
-                if (response.status === 400) {
-                    setIsRegistered(true)
-                }
-                alert(data.message)
-            }
-
-        } catch (error) {
-            alert("Unable to register. Please try again.")
-        } finally {
-            setLoading(false)
-        }
-    }
 
     return (
         <div className="event-card">
@@ -92,15 +52,9 @@ function EventCard({ event }) {
             <p>Venue: {event.venue}</p>
             <p>Date: {String(event.date).slice(0, 10)}</p>
 
-            <button
-                onClick={handleRegister}
-                disabled={isRegistered || loading}
-            >
-                {loading
-                    ? "Registering..."
-                    : isRegistered
-                    ? "Registered ✓"
-                    : "Register"}
+           
+            <button onClick={handleViewDetails}>
+            View Details
             </button>
         </div>
     )

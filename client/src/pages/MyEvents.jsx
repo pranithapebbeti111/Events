@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 function MyEvents() {
+    const [expandedEvent, setExpandedEvent] = useState(null)
     const [events, setEvents] = useState([])
     const [loading, setLoading] = useState(true)
     const navigate = useNavigate()
@@ -22,7 +22,7 @@ function MyEvents() {
                 )
 
                 const data = await response.json()
-
+                console.log("My Events API Response:", data)
                 if (response.ok) {
                     setEvents(data)
                 } else {
@@ -51,15 +51,51 @@ function MyEvents() {
                 <p>You haven't registered for any events yet.</p>
             ) : (
                 <div className="events-container">
-                    {events.map((event) => (
-                        <div className="event-card" key={event._id}>
-                            <h3>{event.name}</h3>
-                            <p>Category: {event.category}</p>
-                            <p>{event.description}</p>
-                            <p>Venue: {event.venue}</p>
-                            <p>Date: {String(event.date).slice(0, 10)}</p>
-                        </div>
-                    ))}
+                    {events.map((registration) => {
+                        const event = registration.eventId
+                       
+                        return (
+                            <div className="event-card" key={registration._id}>
+    <h3>{event?.name}</h3>
+    <p>Category: {event?.category}</p>
+    <p>{event?.description}</p>
+    <p>Venue: {event?.venue}</p>
+    <p>Date: {String(event?.date).slice(0, 10)}</p>
+
+    <button
+        onClick={() =>
+            setExpandedEvent(
+                expandedEvent === registration._id
+                    ? null
+                    : registration._id
+            )
+        }
+    >
+        {expandedEvent === registration._id
+            ? "Hide Registration Details"
+            : "View Registration Details"}
+    </button>
+
+    {expandedEvent === registration._id && (
+        <div>
+            <h4>Registration Details</h4>
+
+            {event?.registrationFields?.map((field) => (
+                <p key={field.name}>
+                    <strong>{field.label}:</strong>{" "}
+                    {registration.formResponses?.[field.name] || "Not provided"}
+                </p>
+            ))}
+
+            <p>
+                Registered On:{" "}
+                {new Date(registration.registeredAt).toLocaleDateString()}
+            </p>
+        </div>
+    )}
+</div>
+                        )
+                    })}
                 </div>
             )}
         </div>
@@ -67,4 +103,3 @@ function MyEvents() {
 }
 
 export default MyEvents
-

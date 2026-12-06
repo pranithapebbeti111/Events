@@ -28,7 +28,27 @@ const eventSchema = new mongoose.Schema({
     availableSeats: {
         type: Number,
         required: true
+    },
+    participationType: {
+    type: String,
+    enum: ["Solo", "Team"],
+    required: false
+},
+
+teamSize: {
+    type: Number,
+    required: false
+},
+
+registrationFields: [
+    {
+        label: String,
+        name: String,
+        type: String,
+        options: [String],
+        required: Boolean
     }
+]
 }, { collection: "Events" })
 
 const Event = mongoose.model("Event", eventSchema)
